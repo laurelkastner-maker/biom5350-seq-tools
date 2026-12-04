@@ -32,13 +32,31 @@ def gc_content(seq):
         return 0.0
     return sum(b in "GC" for b in counted) / len(counted)
 
+def at_content(seq):
+    """Return AT fraction of a sequence (0-1)."""
+    counted = [b for b in seq if b in "ACGT"]
+    if not counted:
+        return 0.0
+    return sum(b in "AT" for b in counted) / len(counted)
+
 
 def main():
     if len(sys.argv) != 2:
         print(__doc__)
         sys.exit(1)
+        
+    gc_values = []
+    
     for name, seq in read_fasta(sys.argv[1]):
-        print(f"{name}\tLength = {len(seq)}\tGC = {100 * gc_content(seq):.1f}%")
+        gc = gc_content(seq)
+        gc_values.append(gc)
+
+        print(f"{name}\tLength = {len(seq)}\tGC = {100 * gc:.1f}%\tAT = {100 * at_content(seq):.1f}%")
+
+    if gc_values:
+        mean_gc = sum(gc_values) / len(gc_values)
+        print(f"Mean GC content = {100 * mean_gc:.1f}%")
+
 
 if __name__ == "__main__":
     main()
